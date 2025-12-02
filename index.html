@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orden de Iniciativa</title>
+  <link href="https://fonts.cdnfonts.com/css/friz-quadrata-std" rel="stylesheet">
+  <style>
+    @import url('https://fonts.cdnfonts.com/css/legend-m54');
+
+    :root {
+      --padding-body: 0.5em;
+      --altura-boton-iniciativa: 3.5em;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    body {
+      font-family: 'Friz Quadrata Std', serif;
+      padding: var(--padding-body);
+      background-color: #ece8dc;
+      color: #1e7d39;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    h1 {
+      text-align: center;
+      font-size: 1.5em;
+      margin-bottom: 0.5em;
+      position: relative;
+      font-family: 'Legend M54', sans-serif;
+      color: #1e7d39;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+      flex-shrink: 0;
+    }
+    label, select, input, button {
+      font-size: 1em;
+      margin: 0.2em 0;
+    }
+    input, select {
+      padding: 0.4em;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    input#nombre {
+      text-transform: capitalize;
+    }
+    .botones-accion {
+      display: flex;
+      justify-content: center;
+      gap: 0.5em;
+      margin-top: 0.5em;
+      flex-shrink: 0;
+    }
+    .botones-accion button {
+      padding: 0.4em 1em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      color: white;
+      transition: opacity 0.2s;
+      flex: 1;
+    }
+    .añadir-btn {
+      background-color: #2f80ed;
+    }
+    .añadir-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .iniciativa-btn {
+      background-color: #1e7d39;
+    }
+    .ir-batalla-btn {
+      background-color: #8b5e3c;
+    }
+    
+    #contenedor-lista {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      margin: 0.5em 0;
+    }
+    
+    ul {
+      list-style-type: none;
+      padding: 0;
+      margin: 0;
+      overflow-y: auto;
+      flex: 1;
+    }
+    
+    li {
+      margin: 0.2em 0;
+      padding: 0.4em;
+      border-radius: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-sizing: border-box;
+      min-height: 2.5em;
+    }
+    
+    /* Cálculo dinámico de altura para los elementos li */
+    @media (max-height: 600px) {
+      li {
+        min-height: 2.2em;
+        padding: 0.3em;
+        margin: 0.15em 0;
+      }
+    }
+    
+    @media (min-height: 800px) {
+      li {
+        min-height: 3em;
+        padding: 0.5em;
+        margin: 0.25em 0;
+      }
+    }
+    
+    li.seleccionado {
+      box-shadow: 0 0 0 2px #1e7d39;
+      transform: scale(1.02);
+    }
+    li.personaje { background-color: #e6f4ea; border-left: 5px solid #1e7d39; color: #1e7d39; }
+    li.enemigo { background-color: #f1e7dc; border-left: 5px solid #8b5e3c; color: #8b5e3c; }
+    li.monstruo { background-color: #fbe7e7; border-left: 5px solid #a52a2a; color: #a52a2a; }
+    
+    .nombre-container {
+      position: absolute;
+      left: 0;
+      right: 0;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 60px;
+      box-sizing: border-box;
+      font-size: 1em; /* Tamaño normal en modo edición */
+    }
+    
+    /* Texto más grande en modo batalla - NOMBRES MÁS GRANDES QUE NÚMEROS */
+    #battleListContainer .nombre-container {
+      font-size: 1.6em; /* Nombres muy grandes */
+      font-weight: bold;
+    }
+    
+    #battleListContainer .nombre-container strong {
+      font-size: 0.9em; /* NÚMEROS MÁS PEQUEÑOS que los nombres */
+      margin-right: 0.3em;
+      font-weight: normal;
+      opacity: 0.8;
+    }
+    
+    .control-turno {
+      display: flex;
+      align-items: center;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .eliminar-btn {
+      background: none;
+      border: none;
+      color: #000;
+      font-size: 1.2em;
+      cursor: pointer;
+      margin-left: 0.2em;
+      opacity: 0.4;
+      transition: opacity 0.2s;
+      flex-shrink: 0;
+    }
+    .eliminar-btn:hover {
+      opacity: 1;
+    }
+    .ferocidad-opciones {
+      margin: 0.3em 0;
+      display: none;
+      flex-shrink: 0;
+    }
+    .ferocidad-opciones .fila-ferocidad {
+      display: flex;
+      justify-content: space-around;
+    }
+    .ferocidad-opciones button {
+      background-color: #d4d4d4;
+      color: black;
+      width: 2em;
+      height: 2em;
+      padding: 0;
+      margin: 0.1em;
+      font-size: 1em;
+      border-radius: 4px;
+      border: none;
+    }
+    .ferocidad-opciones button.selected {
+      background-color: #1e7d39;
+      color: white;
+    }
+    button.boton-borrar {
+      background: none;
+      border: none;
+      color: #888;
+      margin: 1em auto;
+      display: block;
+      font-size: 0.9em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    #battleModeContainer {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      position: relative;
+    }
+    #backToEditBtn {
+      position: absolute;
+      top: 0.5em;
+      left: 0.5em;
+      font-size: 1.2em;
+      background: #1e7d39;
+      border: none;
+      cursor: pointer;
+      color: white;
+      z-index: 10;
+      padding: 0.4em;
+      line-height: 1;
+      border-radius: 50%;
+      width: 2em;
+      height: 2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+    #backToEditBtn:hover {
+      background: #15652c;
+      transform: scale(1.1);
+    }
+    #battleModeTirarIniciativaBtn {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      padding: 0.7em 1em;
+      border: none;
+      border-radius: 0;
+      cursor: pointer;
+      color: white;
+      background-color: #1e7d39;
+      font-size: 1.1em;
+      box-sizing: border-box;
+      z-index: 5;
+      font-family: 'Legend M54', sans-serif;
+      margin: 0;
+      height: var(--altura-boton-iniciativa);
+    }
+    #battleListContainer {
+      flex: 1;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: var(--altura-boton-iniciativa);
+    }
+    #battleListContainer #listaIniciativa {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 0;
+    }
+    #battleListContainer #listaIniciativa li {
+      flex-shrink: 0;
+      min-height: 3.5em; /* Más alto en modo batalla */
+      padding: 0.6em; /* Más padding en modo batalla */
+    }
+    .instruccion-intercambio {
+      text-align: center;
+      font-size: 0.9em;
+      color: #666;
+      margin-top: 0.5em;
+      font-style: italic;
+      flex-shrink: 0;
+    }
+    
+    /* Ajustes específicos para modo batalla */
+    #battleListContainer #listaIniciativa {
+      padding-bottom: 0.5em;
+    }
+    
+    /* Ajustes para pantallas muy pequeñas */
+    @media (max-height: 500px) {
+      :root {
+        --altura-boton-iniciativa: 3em;
+      }
+      
+      li {
+        min-height: 2em;
+        padding: 0.25em;
+        margin: 0.1em 0;
+      }
+      
+      .botones-accion button {
+        padding: 0.3em 0.8em;
+      }
+      
+      #backToEditBtn {
+        width: 1.8em;
+        height: 1.8em;
+        padding: 0.3em;
+      }
+      
+      /* En pantallas pequeñas, ajuste de tamaños */
+      #battleListContainer .nombre-container {
+        font-size: 1.4em; /* Nombres grandes */
+      }
+      
+      #battleListContainer .nombre-container strong {
+        font-size: 0.8em; /* Números más pequeños */
+      }
+      
+      #battleListContainer #listaIniciativa li {
+        min-height: 3em;
+        padding: 0.5em;
+      }
+    }
+    
+    /* Ajustes para pantallas grandes */
+    @media (min-height: 1000px) {
+      :root {
+        --altura-boton-iniciativa: 4em;
+      }
+      
+      li {
+        min-height: 3.5em;
+        padding: 0.6em;
+        margin: 0.3em 0;
+      }
+      
+      /* En pantallas grandes, texto aún más grande */
+      #battleListContainer .nombre-container {
+        font-size: 1.8em; /* Nombres muy grandes */
+      }
+      
+      #battleListContainer .nombre-container strong {
+        font-size: 1em; /* Números más pequeños que los nombres */
+      }
+      
+      #battleListContainer #listaIniciativa li {
+        min-height: 4em;
+        padding: 0.8em;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1 id="mainTitle">Orden de Iniciativa</h1>
+
+  <div id="editModeContainer">
+    <label for="nombre">Nombre:</label>
+    <input type="text" id="nombre" placeholder="Ej: Zaar, Goblin..." oninput="actualizarBotonAñadir()">
+
+    <label for="tipo">Tipo:</label>
+    <select id="tipo" onchange="mostrarFerocidad(); mostrarSelectoresPersonajes();">
+      <option value="personaje">Personaje</option>
+      <option value="enemigo">Personaje PNJ (NPC)</option>
+      <option value="monstruo">Enemigo Monstruo</option>
+      <option value="reglas">Elige personajes</option>
+      <option value="emperador">El Secreto del Emperador Dragón</option>
+    </select>
+
+    <div id="personajes-reglas">
+      <label for="selector-reglas">Selecciona personaje:</label>
+      <select id="selector-reglas" onchange="autoRellenarDesdeReglas()">
+        <option value="">-- Elige uno --</option>
+      </select>
+    </div>
+
+    <div id="personajes-emperador">
+      <label for="selector-emperador">Selecciona personaje:</label>
+      <select id="selector-emperador" onchange="autoRellenarDesdeEmperador()">
+        <option value="">-- Elige uno --</option>
+      </select>
+    </div>
+
+    <div class="ferocidad-opciones" id="ferocidadContainer">
+      <label>Ferocidad:</label>
+      <div class="fila-ferocidad">
+        <button onclick="seleccionarFerocidad(1)">1</button>
+        <button onclick="seleccionarFerocidad(2)">2</button>
+        <button onclick="seleccionarFerocidad(3)">3</button>
+        <button onclick="seleccionarFerocidad(4)">4</button>
+      </div>
+    </div>
+
+    <div class="botones-accion">
+      <button class="añadir-btn" id="botonAñadir" onclick="añadirParticipante()" disabled>Añadir</button>
+      <button class="iniciativa-btn" onclick="tirarIniciativa()">Tirar iniciativa</button>
+      <button class="ir-batalla-btn" onclick="entrarModoBatalla()">Ir a la Batalla</button>
+    </div>
+  </div>
+
+  <div id="contenedor-lista">
+    <ul id="listaIniciativa"></ul>
+  </div>
+  
+  <div class="instruccion-intercambio" id="instruccionIntercambio">Haz clic en dos personajes para intercambiar sus posiciones</div>
+
+  <div id="battleModeContainer">
+    <button id="backToEditBtn" onclick="salirModoBatalla()" title="Volver al editor">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+    </button>
+    <div id="battleListContainer"></div>
+    <button id="battleModeTirarIniciativaBtn" onclick="tirarIniciativa()">TIRAR INICIATIVA</button>
+  </div>
+
+  <button class="boton-borrar" onclick="resetear()">Eliminar iniciativa</button>
+
+  <script>
+    let participantes = [];
+    let ferocidadSeleccionada = 1;
+    let primerSeleccionado = null;
+
+    const mainTitle = document.getElementById('mainTitle');
+    const editModeContainer = document.getElementById('editModeContainer');
+    const battleModeContainer = document.getElementById('battleModeContainer');
+    const listaIniciativa = document.getElementById('listaIniciativa');
+    const battleListContainer = document.getElementById('battleListContainer');
+    const resetButton = document.querySelector('.boton-borrar');
+    const botonAñadir = document.getElementById('botonAñadir');
+    const inputNombre = document.getElementById('nombre');
+    const instruccionIntercambio = document.getElementById('instruccionIntercambio');
+    const contenedorLista = document.getElementById('contenedor-lista');
+
+    function actualizarBotonAñadir() {
+      botonAñadir.disabled = inputNombre.value.trim() === '';
+    }
+
+    const personajesReglas = {
+      "Aldeano": { tipo: "enemigo" },
+      "Araña gigante": { tipo: "monstruo", ferocidad: 2 },
+      "Archimago (jefe)": { tipo: "enemigo" },
+      "Arpía": { tipo: "monstruo", ferocidad: 1 },
+      "Aventurero": { tipo: "enemigo" },
+      "Bandido": { tipo: "enemigo" },
+      "Bandido líder (jefe)": { tipo: "enemigo" },
+      "Caballero de renombre (jefe)": { tipo: "enemigo" },
+      "Cazador": { tipo: "enemigo" },
+      "Demonio": { tipo: "monstruo", ferocidad: 2 },
+      "Dragón": { tipo: "monstruo", ferocidad: 3 },
+      "Erudito": { tipo: "enemigo" },
+      "Esbirro": { tipo: "enemigo" },
+      "Espectro": { tipo: "monstruo", ferocidad: 2 },
+      "Esqueleto Guerrero": { tipo: "enemigo" },
+      "Esqueleto Arquero": { tipo: "enemigo" },
+      "Esqueleto Campeón": { tipo: "enemigo" },
+      "Fantasma": { tipo: "monstruo", ferocidad: 2 },
+      "Gigante": { tipo: "monstruo", ferocidad: 1 },
+      "Goblin Explorador": { tipo: "enemigo" },
+      "Goblin Guerrero": { tipo: "enemigo" },
+      "Grifo": { tipo: "monstruo", ferocidad: 2 },
+      "Guardia": { tipo: "enemigo" },
+      "Jefe": { tipo: "enemigo" },
+      "Ladrón": { tipo: "enemigo" },
+      "Mantícora": { tipo: "monstruo", ferocidad: 2 },
+      "Minotauro": { tipo: "monstruo", ferocidad: 2 },
+      "Murciélagos vampiro": { tipo: "monstruo", ferocidad: 2 },
+      "Orco Guerrero": { tipo: "enemigo" },
+      "Orco Chamán": { tipo: "enemigo" },
+      "Orco Jefe": { tipo: "enemigo" },
+      "Sectario": { tipo: "enemigo" },
+      "Trol": { tipo: "monstruo", ferocidad: 2 }
+    };
+
+    const bestiarioPersonajes = {
+      "NOCTURNOS": {
+        "Goblin": { tipo: "enemigo" },
+        "Goblin Explorador": { tipo: "enemigo" },
+        "Goblin Guerrero": { tipo: "enemigo" },
+        "Hobgoblin Explorador": { tipo: "enemigo" },
+        "Hobgoblin Guerrero": { tipo: "enemigo" },
+        "Hobgoblin Ladrón": { tipo: "enemigo" },
+        "Ogro Guerrero": { tipo: "enemigo" },
+        "Ogro Cacique": { tipo: "enemigo" },
+        "Orco Guerrero": { tipo: "enemigo" },
+        "Orco Chamán": { tipo: "enemigo" },
+        "Orco Jefe": { tipo: "enemigo" }
+      },
+      "RAZAS EXTRAÑAS": {
+        "Arboluengo": { tipo: "monstruo", ferocidad: 2 },
+        "Arpía": { tipo: "monstruo", ferocidad: 1 },
+        "Centauro": { tipo: "monstruo", ferocidad: 2 },
+        "Doncella cisne": { tipo: "monstruo", ferocidad: 1 },
+        "Felino Cazador": { tipo: "enemigo" },
+        "Felino Ladrón": { tipo: "enemigo" },
+        "Hada": { tipo: "monstruo", ferocidad: 1 },
+        "Karkion Sabio": { tipo: "enemigo" },
+        "Karkion Mago": { tipo: "enemigo" },
+        "Minotauro": { tipo: "monstruo", ferocidad: 2 },
+        "Náyade": { tipo: "monstruo", ferocidad: 2 },
+        "Ránido Cazador": { tipo: "enemigo" },
+        "Ránido Chamán": { tipo: "enemigo" },
+        "Sátiro Bardo": { tipo: "enemigo" },
+        "Saurio Cazador": { tipo: "enemigo" },
+        "Saurio Guerrero": { tipo: "enemigo" },
+        "Saurio Mago": { tipo: "enemigo" },
+        "Sirena": { tipo: "monstruo", ferocidad: 1 }
+      },
+      "INSECTOIDES": {
+        "Arácnido": { tipo: "monstruo", ferocidad: 2 },
+        "Escarabeo": { tipo: "monstruo", ferocidad: 1 },
+        "Formícida": { tipo: "monstruo", ferocidad: 1 }
+      },
+      "TROLES": {
+        "Trol de las cavernas": { tipo: "monstruo", ferocidad: 2 },
+        "Trol de las montañas": { tipo: "monstruo", ferocidad: 1 },
+        "Trol de los bosques": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "GIGANTES": {
+        "Gigante de las montañas": { tipo: "monstruo", ferocidad: 1 },
+        "Gigante de los bosques": { tipo: "monstruo", ferocidad: 1 },
+        "Gigante marino": { tipo: "monstruo", ferocidad: 1 },
+        "Titán": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "BESTIAS": {
+        "Ameba gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Araña gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Basilisco": { tipo: "monstruo", ferocidad: 2 },
+        "Calidón": { tipo: "monstruo", ferocidad: 2 },
+        "Corcel ribereño": { tipo: "monstruo", ferocidad: 2 },
+        "Grifo": { tipo: "monstruo", ferocidad: 2 },
+        "Hidra": { tipo: "monstruo", ferocidad: 1 },
+        "Hipogrifo": { tipo: "monstruo", ferocidad: 2 },
+        "Hombre lobo": { tipo: "monstruo", ferocidad: 2 },
+        "Huargo": { tipo: "monstruo", ferocidad: 1 },
+        "Mantícora": { tipo: "monstruo", ferocidad: 2 },
+        "Medusa": { tipo: "monstruo", ferocidad: 2 },
+        "Pegaso": { tipo: "monstruo", ferocidad: 2 },
+        "Pulpo gigante": { tipo: "monstruo", ferocidad: 4 },
+        "Quimera": { tipo: "monstruo", ferocidad: 3 },
+        "Roc": { tipo: "monstruo", ferocidad: 2 },
+        "Serpiente marina": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "MUERTOS VIVIENTES": {
+        "Esqueleto Guerrero": { tipo: "enemigo" },
+        "Esqueleto Arquero": { tipo: "enemigo" },
+        "Esqueleto Campeón": { tipo: "enemigo" },
+        "Fantasma": { tipo: "monstruo", ferocidad: 2 },
+        "Fuego fatuo": { tipo: "monstruo", ferocidad: 2 },
+        "Gul": { tipo: "monstruo", ferocidad: 1 },
+        "Momia": { tipo: "monstruo", ferocidad: 2 },
+        "Vampiro": { tipo: "monstruo", ferocidad: 2 },
+        "Wight": { tipo: "monstruo", ferocidad: 2 },
+        "Zombi": { tipo: "monstruo", ferocidad: 1 }
+      },
+      "DRAGONES": {
+        "Cría de dragón": { tipo: "monstruo", ferocidad: 1 },
+        "Dragón joven": { tipo: "monstruo", ferocidad: 2 },
+        "Dragón adulto": { tipo: "monstruo", ferocidad: 3 },
+        "Dragón anciano": { tipo: "monstruo", ferocidad: 2 },
+        "Lindorma": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "DEMONIOS": {
+        "Demonio del fuego": { tipo: "monstruo", ferocidad: 2 },
+        "Demonio de las sombras": { tipo: "monstruo", ferocidad: 2 },
+        "Demonio de sangre": { tipo: "monstruo", ferocidad: 2 },
+        "Demonio del caos": { tipo: "monstruo", ferocidad: 2 },
+        "Demonio guardián": { tipo: "monstruo", ferocidad: 1 },
+        "Gólem": { tipo: "monstruo", ferocidad: 2 }
+      }
+    };
+
+    const personajesEmperador = {
+      "ESCENA INICIAL": {
+        "Drigel Lluviafría": { tipo: "enemigo" },
+        "Exploradores goblin": { tipo: "enemigo" },
+        "Jinete de huargo": { tipo: "monstruo", ferocidad: 2 },
+        "Jory": { tipo: "enemigo" },
+        "Duro": { tipo: "enemigo" }
+      },
+      "AFUERAS": {
+        "Leanara": { tipo: "enemigo" },
+        "Anabela": { tipo: "enemigo" },
+        "Vagnilda": { tipo: "enemigo" },
+        "Duro": { tipo: "enemigo" },
+        "Aldeanos armados": { tipo: "enemigo" },
+        "Quacksimodo": { tipo: "enemigo" },
+        "La banda de Quacksimodo": { tipo: "enemigo" },
+        "Alfilia Hojasombra": { tipo: "enemigo" },
+        "Murciélagos demoníacos": { tipo: "monstruo" },
+        "Maese Ulvar": { tipo: "enemigo" },
+        "Jory": { tipo: "enemigo" },
+        "Okald": { tipo: "enemigo" },
+        "Badinor": { tipo: "enemigo" },
+        "Semolina Mofleto": { tipo: "enemigo" },
+        "Barítono Mofleto": { tipo: "enemigo" },
+        "Dranath": { tipo: "enemigo" },
+        "Canutus Boetii": { tipo: "enemigo" }
+      },
+      "VIAJES (Alrededor de Afueras)": {
+        "Teobaldo": { tipo: "enemigo" },
+        "Oda": { tipo: "enemigo" },
+        "Medvin": { tipo: "enemigo" },
+        "Bandidos": { tipo: "enemigo" },
+        "Aventureros": { tipo: "enemigo" },
+        "Sectarios muertos": { tipo: "enemigo" },
+        "Eledain Tylos": { tipo: "enemigo" }
+      },
+      "VIAJES (Magno Bosque)": {
+        "Demonio sirviente menor": { tipo: "monstruo" },
+        "Arpías": { tipo: "monstruo", ferocidad: 1 },
+        "Sectarios": { tipo: "enemigo" },
+        "Fantasma": { tipo: "monstruo", ferocidad: 2 },
+        "Esqueletos": { tipo: "enemigo" }
+      },
+      "VIAJES (Bosque de Hierro)": {
+        "Trol furioso": { tipo: "monstruo", ferocidad: 2 },
+        "Goblins": { tipo: "enemigo" },
+        "Tylos": { tipo: "enemigo" },
+        "Mantícora hambrienta": { tipo: "monstruo", ferocidad: 2 },
+        "Aldonil": { tipo: "enemigo" },
+        "Orifin": { tipo: "enemigo" },
+        "Iliel": { tipo: "enemigo" },
+        "Sectarios": { tipo: "enemigo" },
+        "Demonio": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "VIAJES (Pantano Embrujado)": {
+        "Sanguijuelas": { tipo: "enemigo" },
+        "Araña gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Espíritus inquietos": { tipo: "monstruo" },
+        "Elmina": { tipo: "enemigo" }
+      },
+      "VIAJES (Pie de las Montañas)": {
+        "Dragón": { tipo: "monstruo", ferocidad: 3 },
+        "Orcos nerviosos (Guerreros Orco)": { tipo: "enemigo" },
+        "Gigante furioso": { tipo: "monstruo", ferocidad: 1 },
+        "Sephyra": { tipo: "enemigo" },
+        "Grifo hambriento": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "EL TÚMULO DEL CABALLERO": {
+        "Espectro": { tipo: "monstruo", ferocidad: 2 },
+        "Orejitas": { tipo: "enemigo" },
+        "Dama (Fantasma)": { tipo: "monstruo", ferocidad: 2 },
+        "Goblins (Patrulla)": { tipo: "enemigo" },
+        "Araña gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Espíritus inquietos": { tipo: "monstruo" }
+      },
+      "LA VETA DE BOTHILD": {
+        "Maladûk": { tipo: "enemigo" },
+        "La Muerte Blanca (Serpiente marina)": { tipo: "monstruo", ferocidad: 2 },
+        "Fantasma de Bothild": { tipo: "monstruo", ferocidad: 2 },
+        "Goblins (Exploradores)": { tipo: "enemigo" },
+        "Huargos": { tipo: "monstruo", ferocidad: 1 },
+        "Uth-Kardan": { tipo: "enemigo" },
+        "Kothatuk": { tipo: "enemigo" }
+      },
+      "EL TEMPLO DE LA LLAMA PÚRPURA": {
+        "Sectarios demoníacos (Supervivientes)": { tipo: "enemigo" },
+        "Hafarmal": { tipo: "enemigo" },
+        "Sectarios transformados": { tipo: "monstruo" },
+        "Zarzas asesinas": { tipo: "monstruo", ferocidad: 2 },
+        "Mantícora": { tipo: "monstruo" },
+        "Araña gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Esqueletos (Conscientes)": { tipo: "monstruo" },
+        "Príncipe demoníaco Sathmog": { tipo: "monstruo" }
+      },
+      "LA ATALAYA DE LOS SUSPIROS": {
+        "Glam-Glam el Gigante": { tipo: "monstruo", ferocidad: 1 },
+        "Ursic Una-Oreja": { tipo: "enemigo" },
+        "Rilke": { tipo: "enemigo" },
+        "Feder": { tipo: "enemigo" },
+        "Bandidos (Esbirros)": { tipo: "enemigo" },
+        "Espectros (Espíritus orcos)": { tipo: "monstruo", ferocidad: 2 },
+        "Acha Rompehuesos (Espectro orca)": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "LA CUEVA DEL ORÁCULO": {
+        "Saak'shal (Araña Oráculo)": { tipo: "monstruo" },
+        "Roric (Niño secuestrado)": { tipo: "enemigo" },
+        "Bandido herido": { tipo: "enemigo" },
+        "Anguila gigante": { tipo: "monstruo", ferocidad: 2 },
+        "Prole de Saak'shal (Enjambre de arañas)": { tipo: "monstruo" },
+        "Crías adultas de araña (Arañas Gigantes)": { tipo: "monstruo", ferocidad: 2 },
+        "Agra (Guerrera orca)": { tipo: "enemigo" },
+        "Guerreros Orcos": { tipo: "enemigo" }
+      },
+      "LA TORRE DEL TROL": {
+        "Harga (Trol)": { tipo: "enemigo" },
+        "Ambrosius el sapo": { tipo: "monstruo" },
+        "Cardo (Arpía)": { tipo: "monstruo", ferocidad: 1 },
+        "Espina (Arpía)": { tipo: "monstruo", ferocidad: 1 },
+        "Pincho (Arpía)": { tipo: "monstruo", ferocidad: 1 },
+        "Guardianes muertos vivientes (Esqueletos)": { tipo: "enemigo" }
+      },
+      "LA CUEVA DE LOS OJOS MUERTOS": {
+        "Basilisco": { tipo: "monstruo" },
+        "Hildi": { tipo: "enemigo" },
+        "Gunilda": { tipo: "enemigo" },
+        "Víbora": { tipo: "enemigo" },
+        "Sectarios demoníacos (Ojos vendados)": { tipo: "enemigo" }
+      },
+      "FUERTE MALUS": {
+        "Isadelia": { tipo: "enemigo" },
+        "Niklion": { tipo: "enemigo" },
+        "Tylos": { tipo: "enemigo" },
+        "Ossiar": { tipo: "enemigo" },
+        "Iliel": { tipo: "enemigo" },
+        "Buscadores de tesoros (Esbirros)": { tipo: "enemigo" },
+        "Rotlaug (Espíritu de la naturaleza)": { tipo: "monstruo" },
+        "Yx (Trol hambriento)": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "EL PUEBLO DEL DÍA ANTERIOR": {
+        "Canutus Boetii": { tipo: "enemigo" },
+        "Rax (Granjero)": { tipo: "enemigo" },
+        "Ukka (Orca guerrera)": { tipo: "enemigo" },
+        "Thorendil (Aprendiz de hechicero)": { tipo: "enemigo" },
+        "Kato el Curioso (Mago)": { tipo: "enemigo" },
+        "Ix (Demonio Avatar)": { tipo: "monstruo" },
+        "Gorm (Trol, guardián)": { tipo: "monstruo", ferocidad: 2 },
+        "Malyn y Aldeanos": { tipo: "enemigo" }
+      },
+      "LA POSADA DEL FIN DEL CAMINO": {
+        "Helemi (Posadera)": { tipo: "enemigo" },
+        "Antelia (Pastora)": { tipo: "enemigo" },
+        "Grunn": { tipo: "enemigo" },
+        "Edda": { tipo: "enemigo" },
+        "Stig Pomofirme": { tipo: "enemigo" },
+        "Atisva (Bruja fantasma)": { tipo: "monstruo" },
+        "Esqueleto reptante": { tipo: "monstruo", ferocidad: 1 },
+        "Perros de la bruja (Sabuesos)": { tipo: "monstruo", ferocidad: 2 }
+      },
+      "ISLA NEBLINA": {
+        "Azrahel Koth (Hechicero demoníaco principal)": { tipo: "monstruo" },
+        "Verkon (Fantasma, adorador)": { tipo: "monstruo", ferocidad: 2 },
+        "Demonio Akrae": { tipo: "monstruo" },
+        "Fantasma de Cadal": { tipo: "monstruo", ferocidad: 2 },
+        "Okvid el Trol": { tipo: "monstruo", ferocidad: 2 },
+        "Khaa el demonio de fuego": { tipo: "monstruo" },
+        "Kretscha (Exploradora orca)": { tipo: "enemigo" },
+        "Emrys (Caballero dragón)": { tipo: "enemigo" },
+        "Tuviel (Esqueleto/Guerrero muerto viviente)": { tipo: "monstruo" },
+        "Murciélagos vampiro (Bandada)": { tipo: "monstruo", ferocidad: 2 },
+        "Guardias muertos vivientes (Esqueletos)": { tipo: "enemigo" },
+        "Dragón": { tipo: "monstruo", ferocidad: 3 }
+      }
+    };
+
+    // Combinar personajesReglas con bestiarioPersonajes
+    function combinarPersonajes() {
+      // Agregar todos los personajes del bestiario a personajesReglas
+      for (const categoria in bestiarioPersonajes) {
+        for (const nombreCriatura in bestiarioPersonajes[categoria]) {
+          // Solo agregar si no existe ya en personajesReglas
+          if (!personajesReglas[nombreCriatura]) {
+            personajesReglas[nombreCriatura] = bestiarioPersonajes[categoria][nombreCriatura];
+          }
+        }
+      }
+      
+      // Crear array ordenado alfabéticamente
+      const nombresOrdenados = Object.keys(personajesReglas).sort();
+      
+      // Limpiar el selector
+      const selectorReglas = document.getElementById('selector-reglas');
+      selectorReglas.innerHTML = '<option value="">-- Elige uno --</option>';
+      
+      // Agregar opciones ordenadas
+      nombresOrdenados.forEach(nombre => {
+        const option = document.createElement('option');
+        option.value = nombre;
+        option.textContent = nombre;
+        selectorReglas.appendChild(option);
+      });
+    }
+
+    // Cargar personajes de El Secreto del Emperador Dragón
+    function cargarPersonajesEmperador() {
+      const selectorEmperador = document.getElementById('selector-emperador');
+      selectorEmperador.innerHTML = '<option value="">-- Elige uno --</option>';
+
+      for (const escena in personajesEmperador) {
+        const optgroup = document.createElement('optgroup');
+        optgroup.label = escena;
+        for (const nombrePersonaje in personajesEmperador[escena]) {
+          const option = document.createElement('option');
+          option.value = nombrePersonaje;
+          option.textContent = nombrePersonaje;
+          optgroup.appendChild(option);
+        }
+        selectorEmperador.appendChild(optgroup);
+      }
+    }
+
+    function mostrarFerocidad() {
+      const tipo = document.getElementById('tipo').value;
+      document.getElementById('ferocidadContainer').style.display = (tipo === 'monstruo') ? 'block' : 'none';
+    }
+
+    function mostrarSelectoresPersonajes() {
+      const tipo = document.getElementById('tipo').value;
+      document.getElementById('personajes-reglas').style.display = (tipo === 'reglas') ? 'block' : 'none';
+      document.getElementById('personajes-emperador').style.display = (tipo === 'emperador') ? 'block' : 'none';
+    }
+
+    function seleccionarFerocidad(valor) {
+      ferocidadSeleccionada = valor;
+      const botones = document.querySelectorAll('.fila-ferocidad button');
+      botones.forEach(b => b.classList.remove('selected'));
+      botones[valor - 1].classList.add('selected');
+    }
+
+    function autoRellenarDesdeReglas() {
+      const seleccion = document.getElementById('selector-reglas').value;
+      if (!seleccion) return;
+      const personaje = personajesReglas[seleccion];
+      const capitalizado = seleccion.charAt(0).toUpperCase() + seleccion.slice(1);
+      if (personaje.tipo === "monstruo" && personaje.ferocidad) {
+        for (let i = 1; i <= personaje.ferocidad; i++) {
+          participantes.push({ nombre: capitalizado, tipo: personaje.tipo });
+        }
+      } else {
+        participantes.push({ nombre: capitalizado, tipo: personaje.tipo });
+      }
+      document.getElementById('selector-reglas').value = "";
+      mostrarParticipantes();
+    }
+
+    function autoRellenarDesdeEmperador() {
+      const seleccion = document.getElementById('selector-emperador').value;
+      if (!seleccion) return;
+
+      let personaje = null;
+      for (const escena in personajesEmperador) {
+        if (personajesEmperador[escena][seleccion]) {
+          personaje = personajesEmperador[escena][seleccion];
+          break;
+        }
+      }
+
+      if (personaje) {
+        const capitalizado = seleccion.charAt(0).toUpperCase() + seleccion.slice(1);
+        if (personaje.tipo === "monstruo" && personaje.ferocidad) {
+          for (let i = 1; i <= personaje.ferocidad; i++) {
+            participantes.push({ nombre: capitalizado, tipo: personaje.tipo });
+          }
+        } else {
+          participantes.push({ nombre: capitalizado, tipo: personaje.tipo });
+        }
+      }
+      document.getElementById('selector-emperador').value = "";
+      mostrarParticipantes();
+    }
+
+    function añadirParticipante() {
+      const nombre = document.getElementById('nombre').value.trim();
+      const tipo = document.getElementById('tipo').value;
+      
+      if (!nombre) {
+        return;
+      }
+
+      const capitalizado = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+
+      if (tipo === "monstruo") {
+        for (let i = 1; i <= ferocidadSeleccionada; i++) {
+          participantes.push({ nombre: capitalizado, tipo });
+        }
+      } else if (tipo === "personaje" || tipo === "enemigo") {
+        participantes.push({ nombre: capitalizado, tipo });
+      }
+
+      document.getElementById('nombre').value = '';
+      botonAñadir.disabled = true;
+      mostrarParticipantes();
+    }
+
+    function tirarIniciativa() {
+      const totalAcciones = participantes.length;
+      const cartas = Array.from({ length: totalAcciones }, (_, i) => i + 1)
+                         .sort(() => Math.random() - 0.5);
+
+      participantes.forEach((p, i) => {
+        p.carta = cartas[i];
+      });
+
+      participantes.sort((a, b) => a.carta - b.carta);
+      mostrarParticipantes();
+    }
+
+    function mostrarParticipantes() {
+      listaIniciativa.innerHTML = '';
+      participantes.forEach((p, i) => {
+        const li = document.createElement('li');
+        li.className = `${p.tipo}`;
+        li.dataset.index = i;
+        
+        const nombreContainer = document.createElement('div');
+        nombreContainer.className = 'nombre-container';
+        nombreContainer.innerHTML = `${p.carta !== undefined ? `<strong>${p.carta}.</strong> ` : ''}${p.nombre.charAt(0).toUpperCase() + p.nombre.slice(1)}`;
+        
+        const controles = document.createElement('span');
+        controles.className = 'control-turno';
+        controles.innerHTML = `<button class="eliminar-btn" onclick="eliminar(${i})">✖</button>`;
+        
+        li.appendChild(nombreContainer);
+        li.appendChild(controles);
+        
+        // Añadir evento de clic para intercambiar
+        li.addEventListener('click', function(e) {
+          // Evitar que el clic en el botón eliminar active el intercambio
+          if (e.target.classList.contains('eliminar-btn')) return;
+          
+          seleccionarParaIntercambio(i);
+        });
+        
+        listaIniciativa.appendChild(li);
+      });
+      
+      // Actualizar instrucción
+      actualizarInstruccion();
+      
+      // Ajustar dinámicamente la altura de los elementos si es necesario
+      ajustarAlturaElementos();
+    }
+
+    function ajustarAlturaElementos() {
+      // Esta función ajusta dinámicamente la altura de los elementos li
+      // según la cantidad de participantes y la altura de la pantalla
+      const alturaVentana = window.innerHeight;
+      const cantidadParticipantes = participantes.length;
+      
+      if (cantidadParticipantes > 0) {
+        // Calcular altura disponible para la lista
+        const elementosSuperiores = document.getElementById('editModeContainer').offsetHeight;
+        const elementosInferiores = document.querySelector('.instruccion-intercambio').offsetHeight + 
+                                   document.querySelector('.boton-borrar').offsetHeight;
+        const alturaDisponible = alturaVentana - elementosSuperiores - elementosInferiores - 50; // Margen
+        
+        // Calcular altura máxima por elemento
+        const alturaMaximaPorElemento = Math.min(alturaDisponible / cantidadParticipantes, 80); // Máximo 80px por elemento
+        
+        // Aplicar altura calculada a cada elemento li
+        const elementosLi = document.querySelectorAll('#listaIniciativa li');
+        elementosLi.forEach(li => {
+          li.style.minHeight = `${Math.max(alturaMaximaPorElemento, 40)}px`; // Mínimo 40px
+        });
+      }
+    }
+
+    function seleccionarParaIntercambio(index) {
+      if (primerSeleccionado === null) {
+        // Primer elemento seleccionado
+        primerSeleccionado = index;
+        document.querySelector(`li[data-index="${index}"]`).classList.add('seleccionado');
+      } else if (primerSeleccionado === index) {
+        // Deseleccionar si se hace clic en el mismo
+        document.querySelector(`li[data-index="${index}"]`).classList.remove('seleccionado');
+        primerSeleccionado = null;
+      } else {
+        // Segundo elemento seleccionado - intercambiar
+        intercambiarPosiciones(primerSeleccionado, index);
+        primerSeleccionado = null;
+      }
+      
+      actualizarInstruccion();
+    }
+
+    function intercambiarPosiciones(index1, index2) {
+      // Intercambiar las posiciones en el array
+      const temp = participantes[index1];
+      participantes[index1] = participantes[index2];
+      participantes[index2] = temp;
+      
+      // Actualizar la visualización
+      mostrarParticipantes();
+    }
+
+    function actualizarInstruccion() {
+      if (primerSeleccionado === null) {
+        instruccionIntercambio.textContent = "Haz clic en dos personajes para intercambiar sus posiciones";
+      } else {
+        const nombrePrimero = participantes[primerSeleccionado].nombre;
+        instruccionIntercambio.textContent = `Seleccionado: ${nombrePrimero}. Haz clic en otro para intercambiar`;
+      }
+    }
+
+    function eliminar(i) {
+      const objetivo = participantes[i];
+      if (objetivo.tipo === 'monstruo') {
+        participantes = participantes.filter(p => !(p.tipo === "monstruo" && p.nombre === objetivo.nombre));
+      } else {
+        participantes.splice(i, 1);
+      }
+      // Reiniciar selección si se elimina un elemento seleccionado
+      if (primerSeleccionado === i) {
+        primerSeleccionado = null;
+      }
+      mostrarParticipantes();
+    }
+
+    function resetear() {
+      participantes = [];
+      primerSeleccionado = null;
+      mostrarParticipantes();
+    }
+
+    function entrarModoBatalla() {
+      if (participantes.length === 0) {
+        alert("¡Añade participantes antes de ir a la batalla!");
+        return;
+      }
+      
+      mainTitle.style.display = 'none';
+      editModeContainer.style.display = 'none';
+      resetButton.style.display = 'none';
+      instruccionIntercambio.style.display = 'none';
+      contenedorLista.style.display = 'none';
+
+      document.body.style.padding = '0';
+      battleModeContainer.style.display = 'flex';
+      
+      // Asegurarnos de que la lista esté en el contenedor de batalla
+      if (!battleListContainer.contains(listaIniciativa)) {
+        battleListContainer.appendChild(listaIniciativa);
+      }
+
+      tirarIniciativa();
+    }
+
+    function salirModoBatalla() {
+      mainTitle.style.display = 'block';
+      editModeContainer.style.display = 'block';
+      resetButton.style.display = 'block';
+      instruccionIntercambio.style.display = 'block';
+      contenedorLista.style.display = 'flex';
+      
+      document.body.style.padding = 'var(--padding-body)';
+      battleModeContainer.style.display = 'none';
+      
+      // Asegurarnos de que la lista vuelva a su contenedor original
+      if (!contenedorLista.contains(listaIniciativa)) {
+        contenedorLista.appendChild(listaIniciativa);
+      }
+      
+      mostrarParticipantes();
+    }
+
+    // Inicialización
+    combinarPersonajes();
+    cargarPersonajesEmperador();
+    seleccionarFerocidad(1);
+    mostrarFerocidad();
+    mostrarSelectoresPersonajes();
+    mostrarParticipantes();
+    actualizarBotonAñadir();
+    
+    // Ajustar alturas cuando cambia el tamaño de la ventana
+    window.addEventListener('resize', ajustarAlturaElementos);
+  </script>
+</body>
+</html>
